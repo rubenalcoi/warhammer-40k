@@ -6,7 +6,9 @@
       "**/.*",
       "**/node_modules/**",
       "firebase.exe",
-      "README.md"
+      "README.md",
+      ".git",
+      ".git/**"
     ],
     "rewrites": [
       {
