@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WH40K Combat Simulator - Custodes vs Ultramarines</title>
+    <!-- Google Fonts for Gothic & Sci-Fi aesthetics -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Orbitron:wght@400;600;800;900&family=Rajdhani:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="stars-overlay"></div>
+    <div class="glow-container"></div>
+
+    <header>
+        <h1 class="glow-text">WARHAMMER 40,000</h1>
+        <h2 class="sub-glow">SIMULADOR DE JAMONES TÁCTICOS</h2>
+        <div class="faction-headers">
+            <span class="custodes-title-text">ADEPTUS CUSTODES</span>
+            <span class="vs-text">VS</span>
+            <span class="ultramarines-title-text">ULTRAMARINES</span>
+        </div>
+    </header>
+
+    <main class="container">
+        <!-- SETUP SECTION -->
+        <section class="setup-grid">
+            <!-- CUSTODES CONFIG -->
+            <div class="setup-card custodes-card" id="custodes-config-panel">
+                <div class="faction-header-bar custodes-bar">
+                    <h3>ADEPTUS CUSTODES</h3>
+                </div>
+                <div class="card-content">
+                    <div class="form-group">
+                        <label for="custodes-unit-select">Tipo de Unidad:</label>
+                        <select id="custodes-unit-select" class="form-select">
+                            <!-- Populated by JS -->
+                        </select>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group half-width">
+                            <label for="custodes-unit-size">Miniaturas:</label>
+                            <input type="number" id="custodes-unit-size" class="form-input" min="1" max="10" value="3">
+                        </div>
+                        <div class="form-group half-width">
+                            <label for="custodes-wargear-select">Equipo de Armas:</label>
+                            <select id="custodes-wargear-select" class="form-select">
+                                <!-- Populated by JS -->
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="buffs-section">
+                        <h4>Habilidades y Tácticas</h4>
+                        <div class="checkbox-group">
+                            <label class="custom-checkbox">
+                                <input type="checkbox" id="custodes-fnp-active">
+                                <span class="checkmark"></span>
+                                4+ No Hay Dolor contra Daño
+                            </label>
+                            <label class="custom-checkbox">
+                                <input type="checkbox" id="custodes-shield-active">
+                                <span class="checkmark"></span>
+                                Escudo Praesidium (+1 Herida)
+                            </label>
+                            <div class="katah-select-group">
+                                <label for="custodes-katah-select">Martial Ka'tah:</label>
+                                <select id="custodes-katah-select" class="form-select select-sm">
+                                    <option value="none">Ninguno</option>
+                                    <option value="lethal">Golpes Letales (6s impactar hieren auto)</option>
+                                    <option value="sustained">Golpes Sostenidos 1 (6s impactar dan +1 impacto)</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SIMULATION ACTIONS PANEL -->
+            <div class="actions-panel">
+                <div class="panel-tab">
+                    <button class="btn btn-primary btn-glow" id="btn-visual-sim">SIMULAR PASO A PASO</button>
+                    <button class="btn btn-secondary btn-glow" id="btn-montecarlo-sim">MONTE CARLO (10K SIMULACIONES)</button>
+                    <button class="btn btn-danger btn-glow" id="btn-reset" disabled>RESET COMBATE</button>
+                </div>
+                <div class="simulation-speed-container" id="speed-control-box">
+                    <label for="simulation-speed">Velocidad de reproducción:</label>
+                    <input type="range" id="simulation-speed" min="1" max="5" value="3">
+                    <div class="speed-labels">
+                        <span>Lento</span>
+                        <span>Normal</span>
+                        <span>Rápido</span>
+                    </div>
+                </div>
+                <!-- Mini results summary -->
+                <div class="quick-status" id="combat-status-badge">
+                    LISTO PARA COMBATE
+                </div>
+            </div>
+
+            <!-- ULTRAMARINES CONFIG -->
+            <div class="setup-card ultramarines-card" id="ultramarines-config-panel">
+                <div class="faction-header-bar ultramarines-bar">
+                    <h3>ULTRAMARINES</h3>
+                </div>
+                <div class="card-content">
+                    <div class="form-group">
+                        <label for="ultramarines-unit-select">Tipo de Unidad:</label>
+                        <select id="ultramarines-unit-select" class="form-select">
+                            <!-- Populated by JS -->
+                        </select>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group half-width">
+                            <label for="ultramarines-unit-size">Miniaturas:</label>
+                            <input type="number" id="ultramarines-unit-size" class="form-input" min="1" max="10" value="5">
+                        </div>
+                        <div class="form-group half-width">
+                            <label for="ultramarines-wargear-select">Equipo de Armas:</label>
+                            <select id="ultramarines-wargear-select" class="form-select">
+                                <!-- Populated by JS -->
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="buffs-section">
+                        <h4>Habilidades y Tácticas</h4>
+                        <div class="checkbox-group">
+                            <label class="custom-checkbox">
+                                <input type="checkbox" id="ultra-oath-active" checked>
+                                <span class="checkmark"></span>
+                                Juramento del Momento (Repetir Impactos)
+                            </label>
+                            <label class="custom-checkbox">
+                                <input type="checkbox" id="ultra-supercharge-active">
+                                <span class="checkmark"></span>
+                                Plasma Sobrecargado (S+1, AP-1, D+1, Peligroso)
+                            </label>
+                            <label class="custom-checkbox">
+                                <input type="checkbox" id="ultra-cover-active">
+                                <span class="checkmark"></span>
+                                En Cobertura (+1 a Salvación de Armadura)
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- STATS / RESULTS PANEL -->
+        <section class="stats-panel hidden" id="montecarlo-results-panel">
+            <div class="results-header">
+                <h3>INFORME TÁCTICO: ANÁLISIS ESTADÍSTICO (10,000 COMBATES)</h3>
+                <button class="btn-close" id="btn-close-stats">×</button>
+            </div>
+            <div class="stats-grid">
+                <!-- Win Rate Bar -->
+                <div class="stat-box full-width">
+                    <h4>Probabilidad de Victoria Global</h4>
+                    <div class="winrate-progress-bar">
+                        <div class="winrate-fill custodes-fill" id="stats-custodes-winrate" style="width: 50%;">Custodes: 50%</div>
+                        <div class="winrate-fill ultramarines-fill" id="stats-ultramarines-winrate" style="width: 50%;">Ultramarines: 50%</div>
+                        <div class="winrate-fill draw-fill" id="stats-draw-winrate" style="width: 0%;">Empate: 0%</div>
+                    </div>
+                </div>
+
+                <!-- Averages -->
+                <div class="stat-box">
+                    <div class="faction-mini-title custodes-color">ADEPTUS CUSTODES</div>
+                    <div class="stat-value" id="stats-custodes-avg-survivors">0.0</div>
+                    <div class="stat-label">Modelos Sobrevivientes Promedio</div>
+                    <div class="stat-mini-detail" id="stats-custodes-wipeout">Exterminados: 0% de las veces</div>
+                </div>
+
+                <div class="stat-box">
+                    <div class="faction-mini-title ultramarines-color">ULTRAMARINES</div>
+                    <div class="stat-value" id="stats-ultramarines-avg-survivors">0.0</div>
+                    <div class="stat-label">Modelos Sobrevivientes Promedio</div>
+                    <div class="stat-mini-detail" id="stats-ultramarines-wipeout">Exterminados: 0% de las veces</div>
+                </div>
+
+                <!-- Damage distribution -->
+                <div class="stat-box full-width">
+                    <h4>Distribución de Supervivientes (Probabilidad por Modelo Vivo)</h4>
+                    <div class="distribution-chart-container">
+                        <div class="dist-column">
+                            <h5>Custodes</h5>
+                            <div class="chart-bars" id="custodes-dist-bars">
+                                <!-- JS draws bars here -->
+                            </div>
+                        </div>
+                        <div class="dist-column">
+                            <h5>Ultramarines</h5>
+                            <div class="chart-bars" id="ultramarines-dist-bars">
+                                <!-- JS draws bars here -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- VISUAL COMBAT ARENA -->
+        <section class="combat-arena" id="combat-arena-panel">
+            <div class="arena-header">
+                <span class="badge badge-phase" id="current-phase-badge">PREPARACIÓN</span>
+                <div class="interactive-controls hidden" id="manual-step-controls">
+                    <button class="btn btn-sm btn-primary" id="btn-next-step">Siguiente Paso Dice</button>
+                    <button class="btn btn-sm btn-secondary" id="btn-fast-forward">Auto-Terminar</button>
+                </div>
+            </div>
+
+            <div class="arena-grid">
+                <!-- Custodes Squad Column -->
+                <div class="squad-column custodes-squad-col">
+                    <div class="squad-title custodes-color">
+                        <h4>Escuadra Custodes</h4>
+                        <span class="squad-status-text" id="custodes-squad-status">Modelos: 3/3</span>
+                    </div>
+                    <div class="squad-grid" id="custodes-squad-display">
+                        <!-- Placed by JS -->
+                    </div>
+                </div>
+
+                <!-- Dice Rolling Visual Area (Center) -->
+                <div class="dice-arena" id="dice-rolling-zone">
+                    <div class="dice-table-felt">
+                        <div class="dice-box-title" id="dice-action-title">Arena de Dados</div>
+                        <div class="rolled-dice-container" id="dice-container">
+                            <!-- Dice will spawn here -->
+                            <div class="dice-placeholder">Los dados aparecerán aquí durante el combate</div>
+                        </div>
+                        <div class="dice-roll-summary" id="dice-rolls-desc">
+                            Esperando inicio de combate...
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Ultramarines Squad Column -->
+                <div class="squad-column ultramarines-squad-col">
+                    <div class="squad-title ultramarines-color">
+                        <h4>Escuadra Ultramarines</h4>
+                        <span class="squad-status-text" id="ultramarines-squad-status">Modelos: 5/5</span>
+                    </div>
+                    <div class="squad-grid" id="ultramarines-squad-display">
+                        <!-- Placed by JS -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- LOG CONSOLE -->
+        <section class="log-section">
+            <div class="log-header">
+                <h3>REGISTRO TÁCTICO DE COMBATE (LOG)</h3>
+                <button class="btn-clear" id="btn-clear-logs">Limpiar</button>
+            </div>
+            <div class="log-console" id="log-console-box">
+                <div class="log-line system-line">[SISTEMA] Simulador táctico en línea. Configura tus fuerzas y selecciona un modo de simulación.</div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>Desarrollado para la simulación táctica de Warhammer 40,000. Los derechos de las marcas y nombres pertenecen a Games Workshop.</p>
+    </footer>
+
+    <script src="app.js"></script>
+</body>
+</html>
